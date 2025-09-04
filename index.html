@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AdrenalineGPT - AI Car Info</title>
+  <style>
+    body {
+      background-color: #b22222;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    input, button {
+      padding: 0.7rem;
+      margin: 0.5rem;
+      font-size: 1rem;
+      border-radius: 6px;
+      border: none;
+      width: 300px;
+      max-width: 90vw;
+    }
+    button {
+      background-color: #8b0000;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #a52a2a;
+    }
+    #result {
+      margin-top: 2rem;
+      text-align: left;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+      background: rgba(0,0,0,0.3);
+      padding: 1rem;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      font-size: 1.1rem;
+    }
+    a {
+      color: #ffcc00;
+    }
+  </style>
+</head>
+<body>
+  <h1>AdrenalineGPT</h1>
+  <p>Ask anything about cars. Example: <em>Mercedes E200 2015</em>, <em>BMW M5</em>, <em>Nissan GTR R35</em></p>
+
+  <input id="searchInput" type="text" placeholder="Type a car (e.g., Mercedes E200 2012)" />
+  <button id="searchBtn">Search</button>
+
+  <div id="result"></div>
+
+  <script>
+    const input = document.getElementById('searchInput');
+    const button = document.getElementById('searchBtn');
+    const resultDiv = document.getElementById('result');
+
+    button.addEventListener('click', async () => {
+      const query = input.value.trim();
+      if (!query) {
+        resultDiv.innerHTML = '<p>Please enter a car name or model.</p>';
+        return;
+      }
+
+      resultDiv.innerHTML = '<p>🔍 Searching car info...</p>';
+
+      try {
+        const response = await fetch('http://localhost:3000/api/car-info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+
+        if (!response.ok) throw new Error("AI service failed");
+
+        const data = await response.json();
+
+        const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+
+        resultDiv.innerHTML = `
+          <h2>${query}</h2>
+          <p>${data.info}</p>
+          <p><a href="${googleImagesUrl}" target="_blank">See images of ${query}</a></p>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = `<p>Error: ${error.message}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>
